@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-icons/3.0.1/iconfont/material-icons.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4X AI</title>
+    <style>
+        /* Background: Animated gradient wallpaper */
+        body {
+            margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://files.catbox.moe/hv4z0h.jpg") no-repeat center center fixed;
+      background-size: cover;   /* makes it stretch to fit any screen */
+    }
+
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        .header {
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 70%;                  /* wider screen coverage */
+      max-width: 1200px;           /* keep it reasonable on very large screens */
+      height: 80vh;                /* taller */
+      margin: 30px auto;           /* center horizontally */
+      background: rgba(255, 255, 255, 0.1); /* glass effect */
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+        }
+
+        .chatbox {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-message {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: #ff0202;
+            color: white;
+            border-top-left-radius: 0;
+        }
+
+        .assistant-message {
+            align-self: flex-start;
+            background-color: rgba(255,255,255,0.8);
+            color: #212121;
+            border-top-right-radius: 0;
+        }
+
+        .input-area {
+            padding: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 20px;
+            margin-right: 10px;
+            transition: 0.3s;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            box-shadow: 0 0 8px #ff0202;
+        }
+
+        .input-area button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #ff0202;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .input-area button:hover {
+            background-color: #ff0202;
+        }
+
+        .input-area .material-icons {
+            margin-right: 5px;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+    <div class="header"> H4X AI </div>
+    <div class="container">
+        <div id="chatbox" class="chatbox"></div>
+        <div class="input-area">
+            <input id="chatInput" type="text" placeholder="Type your message..." />
+            <button id="sendButton">
+                <span class="material-icons">send</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const sendButton = document.getElementById("sendButton");
+        const chatInput = document.getElementById('chatInput');
+        const chatbox = document.getElementById('chatbox');
+
+        async function displayMessage(message, isUser) {
+            const msgElem = document.createElement('div');
+            msgElem.textContent = message;
+            msgElem.className = `chat-message ${isUser ? 'user-message' : 'assistant-message'}`;
+            chatbox.appendChild(msgElem);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        async function callApi(apiUrl, prompt) {
+            chatInput.value = "Typing...";
+            chatInput.disabled = true;
+            sendButton.disabled = true;
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({prompt})
+            });
+
+            chatInput.value = "";
+            chatInput.disabled = false;
+            sendButton.disabled = false;
+            chatInput.focus();
+            return response.json();
+        }
+
+        chatInput.focus();
+
+        sendButton.addEventListener('click', async () => {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            displayMessage(message, true);
+            chatInput.value = '';
+
+            const apiUrl = message.startsWith('/image') ? 
+                'https://backend.buildpicoapps.com/aero/run/image-generation-api?pk=v1-Z0FBQUFBQm5HUEtMSjJkakVjcF9IQ0M0VFhRQ0FmSnNDSHNYTlJSblE0UXo1Q3RBcjFPcl9YYy1OZUhteDZWekxHdWRLM1M1alNZTkJMWEhNOWd4S1NPSDBTWC12M0U2UGc9PQ==' : 
+                'https://backend.buildpicoapps.com/aero/run/llm-api?pk=v1-Z0FBQUFBQm5HUEtMSjJkakVjcF9IQ0M0VFhRQ0FmSnNDSHNYTlJSblE0UXo1Q3RBcjFPcl9YYy1OZUhteDZWekxHdWRLM1M1alNZTkJMWEhNOWd4S1NPSDBTWC12M0U2UGc9PQ==';
+
+            try {
+                const data = await callApi(apiUrl, message);
+                if (data.status === 'success') {
+                    displayMessage(data.text, false);
+                } else {
+                    displayMessage('⚠️ Error: Please try again.', false);
+                } 
+            } catch (error) {
+                console.error('Error:', error);
+                displayMessage('⚠️ Something went wrong.', false);
+            }
+        });
+    </script>
+</body>
+</html>
